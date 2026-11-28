@@ -1,0 +1,114 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+enum MemberRole {
+  EDITOR
+  VIEWER
+}
+
+model User {
+  id          String         @id @default(cuid())
+  email       String         @unique
+  /// null — аккаунт создан через GitHub и пароля нет
+  password    String?
+  name        String
+  image       String?
+  role        UserRole       @default(USER)
+  createdAt   DateTime       @default(now())
+  projects    Project[]
+  memberships Member[]
+  invites     Invite[]
+  github      GithubAccount?
+  products    Product[]
+}
+
+model GithubAccount {
+  userId      String   @id
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  githubId    String   @unique
+  login       String
+  /// зашифрован AES-256-GCM (см. lib/crypto.ts)
+  accessToken String
+  scope       String   @default("")
+  updatedAt   DateTime @updatedAt
+}
+
+model Project {
+  id          String   @id @default(cuid())
+  title       String
+  description String   @default("")
+  ownerId     String
+  owner       User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  files       File[]
+  members     Member[]
+  invites     Invite[]
+  /// канбан-доска проекта (массив задач)
+  board       Json     @default("[]")
+  /// привязанный репозиторий GitHub, например "vercel/next.js"
+  repo        String?
+  branch      String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([ownerId])
+}
+
+model Member {
+  id        String     @id @default(cuid())
+  projectId String
+  project   Project    @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role      MemberRole
+  createdAt DateTime   @default(now())
+
+  @@unique([projectId, userId])
+  @@index([userId])
+}
+
+model Invite {
+  id          String     @id @default(cuid())
+  token       String     @unique
+  projectId   String
+  project     Project    @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  role        MemberRole
+  createdById String
+  createdBy   User       @relation(fields: [createdById], references: [id], onDelete: Cascade)
+  expiresAt   DateTime
+  createdAt   DateTime   @default(now())
+}
+
+model File {
+  id        String   @id @default(cuid())
+  name      String
+  content   String   @default("")
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([projectId, name])
+}
+
+model Product {
+  id          String   @id @default(cuid())
+  title       String
+  price       Int
+  description String
+  /// PENDING — ждёт модерации, APPROVED — виден в каталоге
+  status      String   @default("APPROVED")
+  ownerId     String?
+  owner       User?    @relation(fields: [ownerId], references: [id], onDelete: SetNull)
+  createdAt   DateTime @default(now())
+}

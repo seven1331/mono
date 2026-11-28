@@ -1,0 +1,92 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: 8 9 13;
+  --fg: 255 255 255;
+  --raised: 18 20 28;
+  color-scheme: dark;
+}
+
+html.light {
+  --bg: 248 248 251;
+  --fg: 15 17 26;
+  --raised: 255 255 255;
+  color-scheme: light;
+}
+
+html,
+body {
+  background: rgb(var(--bg));
+  color: rgb(var(--fg));
+  min-height: 100%;
+}
+
+body {
+  font-family: var(--font-inter), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* плавная смена темы (только когда пользователь её переключает) */
+html.theme-transition,
+html.theme-transition *,
+html.theme-transition *::before,
+html.theme-transition *::after {
+  transition: background-color .35s ease, border-color .35s ease, color .35s ease, fill .35s ease !important;
+}
+
+::selection {
+  background: rgb(var(--fg));
+  color: rgb(var(--bg));
+}
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgb(var(--fg) / .2); border-radius: 9999px; }
+::-webkit-scrollbar-thumb:hover { background: rgb(var(--fg) / .4); }
+
+input, textarea { outline: none; }
+select { color: rgb(var(--fg)); }
+option { background: rgb(var(--raised)); color: rgb(var(--fg)); }
+
+button, a, input, textarea, select { -webkit-tap-highlight-color: transparent; }
+button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+  outline: 2px solid rgb(139 92 246 / .8);
+  outline-offset: 3px;
+}
+::placeholder { opacity: .7; }
+
+/* Градиентный текст и сетка */
+.text-gradient {
+  background: linear-gradient(110deg, #a78bfa, #22d3ee, #a78bfa);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: gradient 6s ease infinite;
+}
+.bg-grid {
+  background-image:
+    linear-gradient(rgb(var(--fg) / .05) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(var(--fg) / .05) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse at center, #000 20%, transparent 72%);
+}
+.skeleton {
+  background: linear-gradient(90deg, rgb(var(--fg) / .04) 25%, rgb(var(--fg) / .1) 50%, rgb(var(--fg) / .04) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.6s linear infinite;
+}
+
+/* В светлой теме светлые «пастельные» оттенки текста нечитаемы — затемняем */
+html.light .text-emerald-200, html.light .text-emerald-300 { color: #047857; }
+html.light .text-amber-100\/70, html.light .text-amber-200, html.light .text-amber-200\/80, html.light .text-amber-200\/90 { color: #b45309; }
+html.light .text-sky-200 { color: #0369a1; }
+html.light .text-rose-200, html.light .text-rose-300, html.light .text-rose-300\/90 { color: #be123c; }
+html.light .text-indigo-200 { color: #4338ca; }
+html.light .text-violet-200 { color: #6d28d9; }
+
+@media (prefers-reduced-motion: reduce) {
+  .text-gradient, .skeleton { animation: none; }
+}
